@@ -3,7 +3,11 @@
 #endif
 
 [Setup]
+AppId={{8F3C2B4E-5A1D-4C7E-9B62-3D0A1E7F4A55}
 AppName=Authenticator
+CloseApplications=yes
+SetupIconFile=..\..\assets\icon.ico
+UninstallDisplayIcon={app}\Authenticator.exe
 AppVersion={#AppVersion}
 DefaultDirName={autopf}\Authenticator
 DefaultGroupName=Authenticator
@@ -19,7 +23,7 @@ UninstallDisplayName=Authenticator
 Name: "desktopicon"; Description: "Tạo biểu tượng ngoài Desktop"; Flags: unchecked
 
 [Files]
-Source: "..\..\target\release\authenticator-desktop.exe"; DestDir: "{app}"; DestName: "Authenticator.exe"; Flags: ignoreversion
+Source: "..\..\target\release\authenticator-rust.exe"; DestDir: "{app}"; DestName: "Authenticator.exe"; Flags: ignoreversion
 
 [Icons]
 Name: "{group}\Authenticator"; Filename: "{app}\Authenticator.exe"

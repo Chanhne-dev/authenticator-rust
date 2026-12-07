@@ -1,21 +1,26 @@
+<p align="center"><img src="assets/icon.png" width="96" alt="Authenticator"></p>
+
 # Authenticator (Rust + Slint)
 
-Ứng dụng tạo mã 2FA (TOTP) mã nguồn mở, dữ liệu mã hóa cục bộ.
+Ứng dụng tạo mã 2FA (TOTP) mã nguồn mở, dữ liệu mã hóa cục bộ (Argon2id + ChaCha20-Poly1305).
+Nhập được từ Google Authenticator (`otpauth-migration://`), `otpauth://`, secret key hoặc ảnh QR.
 
-## Dữ liệu người dùng lưu ở đâu
+## Dữ liệu người dùng
 | Hệ điều hành | Đường dẫn |
 |---|---|
 | Windows | `%APPDATA%\Authenticator\vault.bin` |
 | macOS   | `~/Library/Application Support/Authenticator/vault.bin` |
 | Linux   | `~/.local/share/Authenticator/vault.bin` |
-| Android | thư mục riêng của app (internal storage) |
+| Android | thư mục riêng của app |
 
-`vault.bin` được mã hóa bằng Argon2id + ChaCha20-Poly1305 từ mật khẩu chính.
-Không có dữ liệu nào được gửi lên mạng. Gỡ cài đặt không xóa file này.
+Không đồng bộ, không gửi dữ liệu lên mạng. Gỡ cài đặt không xóa `vault.bin`. Bản sao trước đó: `vault.bak`.
 
-## Build
-    cargo run --release --bin authenticator-desktop
+## Tài liệu
+- Cài đặt, cập nhật (patch), sao lưu, ảnh ứng dụng: [docs/SETUP.md](docs/SETUP.md)
+- Nhật ký thay đổi: [CHANGELOG.md](CHANGELOG.md)
 
-## Phát hành (Windows / macOS / Linux)
-Đẩy tag `v0.2.0` lên GitHub, workflow `.github/workflows/release.yml` sẽ tự build
-.exe installer, .dmg và .deb và đưa vào mục Releases.
+## Tải về
+Chỉ có **bản cài đặt (setup)** ở trang [Releases](https://github.com/Chanhne-dev/authenticator-rust/releases): Windows `.exe`, macOS `.dmg`, Linux `.deb`. Mô tả mỗi bản phát hành có kèm SHA256 của từng tệp.
+
+## Build nhanh
+    cargo run --release --bin authenticator-rust

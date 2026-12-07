@@ -93,6 +93,13 @@ export component MainWindow inherits Window {
     in-out property <string> error: "";
     in-out property <string> lock-error: "";
     in-out property <ImportResult> last-result;
+    in-out property <bool> about: false;
+    in-out property <string> update-message: "";
+    in-out property <string> update-url: "";
+    in property <string> app-version;
+    in property <string> data-path;
+    callback check-update();
+    callback open-url(string);
 
     callback add(string, string) -> ImportResult;
     callback pick-image() -> ImportResult;
@@ -106,6 +113,7 @@ export component MainWindow inherits Window {
     property <color> accent: dark ? #8AB4F8 : #1A73E8;
 
     title: "Authenticator";
+    icon: @image-url("../assets/icon.png");
     preferred-width: 400px;
     preferred-height: 780px;
     background: dark ? #202124 : #ffffff;
@@ -136,6 +144,7 @@ export component MainWindow inherits Window {
 
     function do-lock() {
         root.lock-requested();
+        root.about = false;
         root.adding = false;
         root.editing = false;
         root.locked = true;
@@ -174,6 +183,18 @@ export component MainWindow inherits Window {
                     color: root.accent;
                 }
                 TouchArea { clicked => { root.editing = !root.editing; } }
+            }
+            Rectangle {
+                width: 44px;
+                Rectangle {
+                    width: 24px;
+                    height: 24px;
+                    border-radius: 12px;
+                    border-width: 1.5px;
+                    border-color: root.accent;
+                    Text { text: "i"; font-size: 14px; font-weight: 700; color: root.accent; }
+                }
+                TouchArea { clicked => { root.update-message = ""; root.update-url = ""; root.about = true; } }
             }
         }
 
@@ -312,6 +333,90 @@ export component MainWindow inherits Window {
                         }
                     }
                 }
+            }
+        }
+    }
+
+    // Màn hình giới thiệu + cập nhật
+    if root.about : Rectangle {
+        width: parent.width;
+        height: parent.height;
+        background: root.dark ? #202124 : #ffffff;
+        TouchArea { }
+
+        VerticalLayout {
+            padding: 24px;
+            spacing: 16px;
+            alignment: start;
+
+            HorizontalLayout {
+                height: 40px;
+                spacing: 12px;
+                Rectangle {
+                    width: 40px;
+                    Text { text: "←"; font-size: 24px; color: root.fg; }
+                    TouchArea { clicked => { root.about = false; } }
+                }
+                Text {
+                    text: "Giới thiệu";
+                    font-size: 22px;
+                    color: root.fg;
+                    vertical-alignment: center;
+                }
+            }
+
+            Rectangle {
+                height: 80px;
+                Image { source: @image-url("../assets/icon.png"); width: 72px; height: 72px; x: 0px; }
+            }
+            Text {
+                text: "Authenticator " + root.app-version;
+                font-size: 20px;
+                font-weight: 600;
+                color: root.fg;
+            }
+            Text {
+                text: "Dữ liệu được mã hóa và lưu cục bộ tại:\n" + root.data-path;
+                wrap: word-wrap;
+                font-size: 13px;
+                color: root.sub;
+            }
+
+            Rectangle {
+                height: 48px;
+                border-radius: 24px;
+                border-width: 1px;
+                border-color: root.accent;
+                Text { text: "Kiểm tra cập nhật"; color: root.accent; font-size: 16px; font-weight: 600; }
+                TouchArea {
+                    clicked => {
+                        root.update-url = "";
+                        root.update-message = "Đang kiểm tra...";
+                        root.check-update();
+                    }
+                }
+            }
+
+            if root.update-message != "" : Text {
+                text: root.update-message;
+                wrap: word-wrap;
+                font-size: 14px;
+                color: root.fg;
+            }
+
+            if root.update-url != "" : Rectangle {
+                height: 48px;
+                border-radius: 24px;
+                background: #1A73E8;
+                Text { text: "Mở trang tải về"; color: white; font-size: 16px; font-weight: 600; }
+                TouchArea { clicked => { root.open-url(root.update-url); } }
+            }
+
+            Text {
+                text: "Ứng dụng chỉ kết nối mạng khi bạn bấm \"Kiểm tra cập nhật\" và không gửi bất kỳ dữ liệu 2FA nào.";
+                wrap: word-wrap;
+                font-size: 12px;
+                color: root.sub;
             }
         }
     }

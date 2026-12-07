@@ -1,7 +1,10 @@
 [package]
-name = "authenticator"
-version = "0.2.0"
+name = "authenticator-rust"
+version = "0.3.0"
 edition = "2021"
+description = "Trình tạo mã xác thực 2FA (TOTP) mã hóa cục bộ"
+repository = "https://github.com/Chanhne-dev/authenticator-rust"
+license = "MIT"
 
 [lib]
 name = "authenticator"
@@ -9,7 +12,7 @@ crate-type = ["cdylib", "rlib"]
 path = "src/lib.rs"
 
 [[bin]]
-name = "authenticator-desktop"
+name = "authenticator-rust"
 path = "src/main.rs"
 
 [dependencies]
@@ -41,6 +44,9 @@ raw-window-handle = "0.6"
 rfd = "0.15"
 image = { version = "0.25", default-features = false, features = ["png", "jpeg", "bmp", "webp"] }
 rqrr = "0.8"
+# Kiểm tra cập nhật (chỉ chạy khi người dùng bấm nút) + mở trang tải về
+ureq = { version = "2", features = ["json"] }
+open = "5"
 
 [target.'cfg(target_os = "android")'.dependencies]
 slint = { version = "1.9", features = ["backend-android-activity-06"] }
@@ -49,27 +55,36 @@ jni = "0.21"
 [build-dependencies]
 slint-build = "1.9"
 
+[target.'cfg(windows)'.build-dependencies]
+winresource = "0.1"
+
 [profile.release]
 opt-level = "s"
 lto = true
 strip = true
 
 # ---- Đóng gói macOS (cargo-bundle) ----
-[package.metadata.bundle.bin.authenticator-desktop]
+[package.metadata.bundle.bin.authenticator-rust]
 name = "Authenticator"
-identifier = "io.github.yourname.authenticator"   # đổi thành ID của bạn
+identifier = "io.github.chanhne-dev.authenticator-rust"
 short_description = "Trình tạo mã xác thực 2FA (TOTP)"
 category = "public.app-category.utilities"
-# icon = ["packaging/icon.icns"]
+icon = ["assets/icon.icns", "assets/icon.png"]
 
 # ---- Đóng gói Linux (cargo-deb) ----
 [package.metadata.deb]
-name = "authenticator"
-maintainer = "Your Name <you@example.com>"
+name = "authenticator-rust"
+maintainer = "Chanhne-dev <noreply@github.com>"
 section = "utils"
 priority = "optional"
 depends = "$auto"
 assets = [
-  ["target/release/authenticator-desktop", "usr/bin/", "755"],
+  ["target/release/authenticator-rust", "usr/bin/", "755"],
   ["packaging/linux/authenticator.desktop", "usr/share/applications/", "644"],
+  ["assets/icon.png", "usr/share/icons/hicolor/512x512/apps/authenticator.png", "644"],
 ]
+
+[features]
+# CHỈ DÙNG KHI CHỤP ẢNH GIỚI THIỆU APP: tắt chặn chụp/quay màn hình.
+# Không bao giờ bật khi phát hành. Chạy: cargo run --features allow-capture
+allow-capture = []

@@ -25,6 +25,54 @@ use zeroize::Zeroizing;
 slint::include_modules!();
 
 // =====================================================================
+//  Kiểm tra cập nhật (chỉ chạy khi người dùng bấm nút; KHÔNG tự cài, KHÔNG gửi dữ liệu 2FA)
+// =====================================================================
+const APP_VERSION: &str = env!("CARGO_PKG_VERSION");
+const REPO_URL: &str = env!("CARGO_PKG_REPOSITORY");
+
+fn parse_ver(v: &str) -> Option<(u64, u64, u64)> {
+    let core = v.trim().trim_start_matches('v').split(|c| c == '-' || c == '+').next()?;
+    let mut it = core.split('.');
+    Some((
+        it.next()?.parse().ok()?,
+        it.next()?.parse().ok()?,
+        it.next()?.parse().ok()?,
+    ))
+}
+
+#[cfg(not(any(target_os = "android", target_os = "ios")))]
+fn check_update() -> (String, String) {
+    let repo = REPO_URL.trim_end_matches('/').trim_end_matches(".git");
+    let slug = match repo.strip_prefix("https://github.com/") {
+        Some(s) if !s.contains("yourname") => s,
+        _ => return ("Chưa cấu hình kho mã nguồn GitHub của ứng dụng.".into(), String::new()),
+    };
+    let api = format!("https://api.github.com/repos/{slug}/releases/latest");
+    let body: serde_json::Value = match ureq::get(&api)
+        .set("User-Agent", "authenticator-update-check")
+        .set("Accept", "application/vnd.github+json")
+        .timeout(Duration::from_secs(10))
+        .call()
+    {
+        Ok(r) => match r.into_json() {
+            Ok(v) => v,
+            Err(_) => return ("Phản hồi từ GitHub không hợp lệ.".into(), String::new()),
+        },
+        Err(_) => return ("Không kết nối được tới GitHub.".into(), String::new()),
+    };
+    let tag = body["tag_name"].as_str().unwrap_or("");
+    let url = body["html_url"].as_str().unwrap_or("");
+    match (parse_ver(tag), parse_ver(APP_VERSION)) {
+        (Some(l), Some(c)) if l > c => (
+            format!("Có phiên bản mới {tag} (hiện tại {APP_VERSION}). Hãy tải về và đối chiếu SHA256 trước khi cài."),
+            url.to_string(),
+        ),
+        (Some(_), Some(_)) => (format!("Bạn đang dùng bản mới nhất ({APP_VERSION})."), String::new()),
+        _ => ("Không đọc được thông tin phiên bản.".into(), String::new()),
+    }
+}
+
+// =====================================================================
 //  Dữ liệu tài khoản
 // =====================================================================
 fn default_algo() -> String {
@@ -403,6 +451,10 @@ fn save_vault(file: &Path, s: &Session, list: &[Stored]) -> Option<()> {
     out.extend_from_slice(&ct);
     let tmp = file.with_extension("tmp");
     std::fs::write(&tmp, &out).ok()?;
+    // Giữ lại bản trước đó (vault.bak) để khôi phục nếu có sự cố
+    if file.exists() {
+        let _ = std::fs::copy(file, file.with_extension("bak"));
+    }
     std::fs::rename(&tmp, file).ok()?;
     Some(())
 }
@@ -439,6 +491,9 @@ fn open_vault(file: &Path, pw: &str) -> Option<(Session, Vec<Stored>)> {
 // =====================================================================
 #[cfg(windows)]
 fn protect_window(ui: &MainWindow) -> bool {
+    if cfg!(feature = "allow-capture") {
+        return false; // chỉ dùng khi chụp ảnh giới thiệu
+    }
     use raw_window_handle::{HasWindowHandle, RawWindowHandle};
     #[link(name = "user32")]
     extern "system" {
@@ -463,6 +518,9 @@ fn protect_window(ui: &MainWindow) -> bool {
 fn set_secure(app: &slint::android::AndroidApp) {
     use jni::{objects::{JObject, JValue}, JavaVM};
     const FLAG_SECURE: i32 = 0x2000;
+    if cfg!(feature = "allow-capture") {
+        return;
+    }
     let result: Result<(), jni::errors::Error> = (|| unsafe {
         let vm = JavaVM::from_raw(app.vm_as_ptr() as *mut jni::sys::JavaVM)?;
         let mut env = vm.attach_current_thread()?;
@@ -592,6 +650,41 @@ pub fn run(data_dir: PathBuf) -> Result<(), slint::PlatformError> {
 
     let ui = MainWindow::new()?;
     ui.set_first_run(!vault.exists());
+    ui.set_app_version(APP_VERSION.into());
+    ui.set_data_path(vault.display().to_string().into());
+
+    // Cập nhật: kiểm tra phiên bản + mở trang tải về
+    #[cfg(not(any(target_os = "android", target_os = "ios")))]
+    {
+        let weak = ui.as_weak();
+        ui.on_check_update(move || {
+            let weak = weak.clone();
+            std::thread::spawn(move || {
+                let (msg, url) = check_update();
+                let _ = slint::invoke_from_event_loop(move || {
+                    if let Some(ui) = weak.upgrade() {
+                        ui.set_update_message(msg.into());
+                        ui.set_update_url(url.into());
+                    }
+                });
+            });
+        });
+        ui.on_open_url(|url| {
+            if url.as_str().starts_with("https://github.com/") {
+                let _ = open::that(url.as_str());
+            }
+        });
+    }
+    #[cfg(any(target_os = "android", target_os = "ios"))]
+    {
+        let weak = ui.as_weak();
+        ui.on_check_update(move || {
+            if let Some(ui) = weak.upgrade() {
+                ui.set_update_message("Bản di động cập nhật qua cửa hàng ứng dụng / tệp cài đặt mới.".into());
+            }
+        });
+        ui.on_open_url(|_| {});
+    }
 
     let model = Rc::new(VecModel::from(Vec::<Account>::new()));
     ui.set_accounts(ModelRc::from(model.clone()));

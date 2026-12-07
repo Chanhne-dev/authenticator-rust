@@ -2,6 +2,6 @@
 Type=Application
 Name=Authenticator
 Comment=Trình tạo mã xác thực 2FA
-Exec=authenticator-desktop
+Exec=authenticator-rust
 Terminal=false
 Categories=Utility;Security;
