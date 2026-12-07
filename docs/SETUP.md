@@ -99,3 +99,6 @@ Không bao giờ phát hành bản build có `allow-capture`.
 | "Sai mật khẩu hoặc dữ liệu bị hỏng" | Kiểm tra mật khẩu; nếu file hỏng, khôi phục từ `vault.bak` |
 | macOS không mở được app | Chuột phải → Open, hoặc ký/notarize bằng Apple Developer |
 | Windows SmartScreen cảnh báo | Chưa ký code; chọn "More info" → "Run anyway" hoặc mua chứng chỉ ký |
+
+## 8. Ký số (chữ ký Windows)
+Xem [CODE_SIGNING.md](CODE_SIGNING.md) (chính sách) và [SIGNPATH_CHECKLIST.md](SIGNPATH_CHECKLIST.md) (các bước xin chữ ký miễn phí SignPath Foundation).

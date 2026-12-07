@@ -25,5 +25,15 @@ Chỉ có **bản cài đặt (setup)** ở trang [Releases](https://github.com/
 ## Build nhanh
     cargo run --release --bin authenticator-rust
 
+## Code signing policy
+Free code signing provided by [SignPath.io](https://signpath.io), certificate by [SignPath Foundation](https://signpath.org).
+_(Trạng thái: đang chuẩn bị nộp đơn; các bản phát hành hiện tại chưa được ký.)_
+
+- **Committers và Reviewers:** [Chanhne-dev](https://github.com/Chanhne-dev)
+- **Approvers:** [Chanhne-dev](https://github.com/Chanhne-dev)
+- **Privacy policy:** ứng dụng không gửi dữ liệu 2FA đi đâu; chỉ kết nối mạng khi bạn bấm "Kiểm tra cập nhật".
+  Xem [PRIVACY.md](PRIVACY.md).
+- Chi tiết quy trình ký: [docs/CODE_SIGNING.md](docs/CODE_SIGNING.md). Báo lỗi bảo mật: [SECURITY.md](SECURITY.md).
+
 ## Giấy phép
 MIT — xem [LICENSE](LICENSE).

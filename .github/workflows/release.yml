@@ -66,10 +66,49 @@ jobs:
           name: authenticator-rust-${{ runner.os }}
           path: dist/*
 
+  # ---------- Ký số bản cài đặt Windows (SignPath). Chỉ chạy khi đặt biến SIGNPATH_ENABLED=true ----------
+  sign-windows:
+    if: startsWith(github.ref, 'refs/tags/') && vars.SIGNPATH_ENABLED == 'true'
+    needs: build
+    runs-on: windows-latest   # máy chủ do GitHub cung cấp (bắt buộc với dự án mã nguồn mở)
+    permissions:
+      contents: read
+      actions: read
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: authenticator-rust-Windows
+          path: unsigned
+
+      - name: Tải bản chưa ký lên GitHub để SignPath xác minh nguồn gốc
+        id: upload-unsigned
+        uses: actions/upload-artifact@v4
+        with:
+          name: unsigned-windows-installer
+          path: unsigned/*
+
+      - name: Gửi yêu cầu ký tới SignPath (cần Approver duyệt thủ công)
+        uses: signpath/github-action-submit-signing-request@v3
+        with:
+          api-token: ${{ secrets.SIGNPATH_API_TOKEN }}
+          organization-id: ${{ vars.SIGNPATH_ORGANIZATION_ID }}
+          project-slug: authenticator-rust
+          signing-policy-slug: release-signing
+          github-artifact-id: ${{ steps.upload-unsigned.outputs.artifact-id }}
+          wait-for-completion: true
+          output-artifact-directory: signed
+
+      # Ghi đè artifact Windows bằng bản đã ký, để SHA256 được tính SAU khi ký
+      - uses: actions/upload-artifact@v4
+        with:
+          name: authenticator-rust-Windows
+          path: signed/*
+          overwrite: true
+
   # ---------- Tạo bản phát hành: mô tả + SHA256 ----------
   release:
-    if: startsWith(github.ref, 'refs/tags/')
-    needs: build
+    if: ${{ always() && startsWith(github.ref, 'refs/tags/') && needs.build.result == 'success' && (needs.sign-windows.result == 'success' || needs.sign-windows.result == 'skipped') }}
+    needs: [build, sign-windows]
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -86,6 +125,8 @@ jobs:
           cat SHA256SUMS.txt
 
       - name: Soạn nội dung "Describe this release"
+        env:
+          WINDOWS_SIGNED: ${{ vars.SIGNPATH_ENABLED }}
         run: python3 tools/release_notes.py "${GITHUB_REF_NAME}" dist/SHA256SUMS.txt > RELEASE_NOTES.md
 
       - name: Đăng lên GitHub Releases

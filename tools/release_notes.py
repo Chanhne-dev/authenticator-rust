@@ -62,10 +62,25 @@ sha_table = (
 )
 sha_block = "\n".join(f"{h}  {n}" for h, n in files)
 
+signed = os.environ.get("WINDOWS_SIGNED", "").lower() == "true"
+policy = f"https://github.com/{slug}/blob/main/docs/CODE_SIGNING.md"
+if signed:
+    signing_note = (
+        "- Trình cài đặt Windows đã được ký số. Free code signing provided by [SignPath.io](https://signpath.io), "
+        "certificate by [SignPath Foundation](https://signpath.org). macOS cần chuột phải → Open ở lần mở đầu."
+    )
+else:
+    signing_note = (
+        '- Bản dựng chưa được ký số: Windows có thể hiện cảnh báo SmartScreen ("More info" → "Run anyway"); '
+        "macOS cần chuột phải → Open ở lần mở đầu. Hãy đối chiếu SHA256 trước khi cài."
+    )
+
 print(f"""## Authenticator {tag}
 
 Trình tạo mã xác thực 2FA (TOTP) mã nguồn mở. Dữ liệu được mã hóa cục bộ bằng Argon2id + ChaCha20-Poly1305,
 không đồng bộ và không gửi gì lên mạng.
+
+**Code signing policy:** [docs/CODE_SIGNING.md]({policy}) · **Privacy policy:** [PRIVACY.md](https://github.com/{slug}/blob/main/PRIVACY.md)
 
 ### Có gì mới
 {changes}
@@ -96,7 +111,7 @@ Cài đè lên bản đang dùng. Dữ liệu `vault.bin` được giữ nguyên
 Nên sao lưu `vault.bin` trước khi nâng cấp (xem [docs/SETUP.md](https://github.com/{slug}/blob/{tag}/docs/SETUP.md)).
 
 ### Lưu ý
-- Bản dựng chưa được ký số: Windows có thể hiện cảnh báo SmartScreen ("More info" → "Run anyway"); macOS cần chuột phải → Open ở lần mở đầu.
+{signing_note}
 - Quên mật khẩu chính thì không thể khôi phục dữ liệu. Hãy giữ mã dự phòng của từng dịch vụ.
 - Bản di động (Android/iOS): tự build từ mã nguồn, xem hướng dẫn trong tài liệu.
 
