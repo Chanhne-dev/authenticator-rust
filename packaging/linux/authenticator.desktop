@@ -1,0 +1,7 @@
+[Desktop Entry]
+Type=Application
+Name=Authenticator
+Comment=Trình tạo mã xác thực 2FA
+Exec=authenticator-desktop
+Terminal=false
+Categories=Utility;Security;

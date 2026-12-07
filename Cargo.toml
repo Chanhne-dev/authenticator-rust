@@ -1,0 +1,75 @@
+[package]
+name = "authenticator"
+version = "0.2.0"
+edition = "2021"
+
+[lib]
+name = "authenticator"
+crate-type = ["cdylib", "rlib"]
+path = "src/lib.rs"
+
+[[bin]]
+name = "authenticator-desktop"
+path = "src/main.rs"
+
+[dependencies]
+slint = "1.9"
+hmac = "0.12"
+sha1 = "0.10"
+sha2 = "0.10"
+base32 = "0.5"
+base64 = "0.22"
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+url = "2"
+percent-encoding = "2"
+dirs = "5"
+# Mã hóa dữ liệu: Argon2id (KDF) + ChaCha20-Poly1305 (AEAD)
+argon2 = "0.5"
+chacha20poly1305 = "0.10"
+zeroize = "1"
+getrandom = "0.2"
+
+# Windows: renderer Skia (chữ sắc nét hơn) + lấy HWND để chặn chụp/quay màn hình
+# Nếu build Skia lỗi, xóa "renderer-skia" (vẫn chạy bằng renderer mặc định).
+[target.'cfg(windows)'.dependencies]
+slint = { version = "1.9", features = ["renderer-skia", "raw-window-handle-06"] }
+raw-window-handle = "0.6"
+
+# Máy tính: chọn ảnh + đọc mã QR
+[target.'cfg(not(any(target_os = "android", target_os = "ios")))'.dependencies]
+rfd = "0.15"
+image = { version = "0.25", default-features = false, features = ["png", "jpeg", "bmp", "webp"] }
+rqrr = "0.8"
+
+[target.'cfg(target_os = "android")'.dependencies]
+slint = { version = "1.9", features = ["backend-android-activity-06"] }
+jni = "0.21"
+
+[build-dependencies]
+slint-build = "1.9"
+
+[profile.release]
+opt-level = "s"
+lto = true
+strip = true
+
+# ---- Đóng gói macOS (cargo-bundle) ----
+[package.metadata.bundle.bin.authenticator-desktop]
+name = "Authenticator"
+identifier = "io.github.yourname.authenticator"   # đổi thành ID của bạn
+short_description = "Trình tạo mã xác thực 2FA (TOTP)"
+category = "public.app-category.utilities"
+# icon = ["packaging/icon.icns"]
+
+# ---- Đóng gói Linux (cargo-deb) ----
+[package.metadata.deb]
+name = "authenticator"
+maintainer = "Your Name <you@example.com>"
+section = "utils"
+priority = "optional"
+depends = "$auto"
+assets = [
+  ["target/release/authenticator-desktop", "usr/bin/", "755"],
+  ["packaging/linux/authenticator.desktop", "usr/share/applications/", "644"],
+]

@@ -1,0 +1,47 @@
+# ---- Rust / build ----
+/target/
+/dist/
+**/*.rs.bk
+*.pdb
+
+# ---- DỮ LIỆU NGƯỜI DÙNG / BÍ MẬT: TUYỆT ĐỐI KHÔNG COMMIT ----
+vault.bin
+vault.tmp
+accounts.json
+*.tmp
+/secrets/
+/samples/
+*.otpauth
+.env
+.env.*
+
+# ---- Khóa ký ứng dụng / chứng chỉ ----
+*.keystore
+*.jks
+*.p12
+*.pfx
+*.pem
+*.key
+*.mobileprovision
+*.cer
+
+# ---- Gói cài đặt đã build ----
+*.apk
+*.aab
+*.ipa
+*.msi
+*.dmg
+*.deb
+*.AppImage
+*.exe
+!packaging/**/*.exe
+
+# ---- IDE / hệ điều hành ----
+.idea/
+.vscode/
+*.iml
+.DS_Store
+Thumbs.db
+desktop.ini
+*.swp
+local.properties
