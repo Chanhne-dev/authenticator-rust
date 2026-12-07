@@ -92,8 +92,9 @@ jobs:
         with:
           api-token: ${{ secrets.SIGNPATH_API_TOKEN }}
           organization-id: ${{ vars.SIGNPATH_ORGANIZATION_ID }}
-          project-slug: authenticator-rust
-          signing-policy-slug: release-signing
+          project-slug: ${{ vars.SIGNPATH_PROJECT_SLUG || 'authenticator-rust' }}
+          signing-policy-slug: ${{ vars.SIGNPATH_POLICY_SLUG }}
+          artifact-configuration-slug: ${{ vars.SIGNPATH_ARTIFACT_CONFIG }}
           github-artifact-id: ${{ steps.upload-unsigned.outputs.artifact-id }}
           wait-for-completion: true
           output-artifact-directory: signed
@@ -126,7 +127,8 @@ jobs:
 
       - name: Soạn nội dung "Describe this release"
         env:
-          WINDOWS_SIGNED: ${{ vars.SIGNPATH_ENABLED }}
+          # Chỉ đặt SIGNPATH_FOUNDATION=true SAU KHI được SignPath Foundation duyệt và dùng chứng chỉ thật (không phải chứng chỉ thử nghiệm)
+          WINDOWS_SIGNED: ${{ vars.SIGNPATH_FOUNDATION }}
         run: python3 tools/release_notes.py "${GITHUB_REF_NAME}" dist/SHA256SUMS.txt > RELEASE_NOTES.md
 
       - name: Đăng lên GitHub Releases

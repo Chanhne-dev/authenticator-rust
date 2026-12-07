@@ -1,5 +1,12 @@
 # Nhật ký thay đổi
 
+## 0.3.1
+- Sửa vòng đếm ngược: nay hiển thị đủ vòng tròn nền, cung màu giảm dần (trước đây chỉ thấy nửa cung nên trông như bị cắt).
+- Mọi mục có bố cục 3 dòng cố định, thẳng hàng kể cả khi thiếu tên tài khoản.
+- Thêm đường kẻ ngăn cách giữa các tài khoản.
+- Thêm nút "Tên" (chế độ Sửa) để đổi tên dịch vụ/tài khoản, giúp phân biệt các tài khoản cùng dịch vụ.
+- Windows/macOS: bỏ thanh tiêu đề hệ điều hành (tên ứng dụng, nút phóng to/thu nhỏ). Thay bằng thanh kéo gọn chỉ có nút thu nhỏ và đóng, giữ nguyên ở cả màn hình nhập mật khẩu.
+
 ## 0.3.0
 - Đổi tên gói thành `authenticator-rust` (kho mã nguồn: github.com/Chanhne-dev/authenticator-rust).
 - Chỉ phát hành **bản cài đặt (setup)**: Windows `.exe`, macOS `.dmg`, Linux `.deb`. Bỏ bản portable / tar.gz.

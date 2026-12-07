@@ -37,8 +37,16 @@
    </artifact-configuration>
    ```
 2. Trên GitHub, mục Settings → Secrets and variables → Actions:
-   - Secret `SIGNPATH_API_TOKEN` (token của tài khoản có quyền Submitter).
-   - Variable `SIGNPATH_ORGANIZATION_ID`.
-   - Variable `SIGNPATH_ENABLED` = `true` (bật job `sign-windows` trong workflow).
-3. Đổi slug trong job `sign-windows` nếu khác mặc định, rồi đẩy tag mới. Approver duyệt yêu cầu ký trên web SignPath.
+   - Secret `SIGNPATH_API_TOKEN` (token của user CI có quyền Submitter trên signing policy).
+   - Variables: `SIGNPATH_ORGANIZATION_ID`, `SIGNPATH_POLICY_SLUG`, `SIGNPATH_ARTIFACT_CONFIG`
+     (và `SIGNPATH_PROJECT_SLUG` nếu khác `authenticator-rust`).
+   - `SIGNPATH_ENABLED` = `true` để bật job `sign-windows` (dùng được cả với chứng chỉ thử nghiệm).
+   - `SIGNPATH_FOUNDATION` = `true` **chỉ khi** đã được SignPath Foundation duyệt và dùng chứng chỉ thật;
+     biến này làm mô tả release ghi câu ghi công "Free code signing provided by SignPath.io...".
+3. Đẩy tag mới. Approver duyệt yêu cầu ký trên web SignPath.
 4. Kiểm tra tab Digital Signatures của file `.exe` đã tải về.
+
+## Chứng chỉ thử nghiệm (test certificate)
+Hướng dẫn nhanh của SignPath tạo chứng chỉ tự ký để thử quy trình. Windows **không tin** chứng chỉ này, nên
+cảnh báo SmartScreen vẫn còn. Chỉ dùng để kiểm tra pipeline, không dùng cho bản phát hành chính thức và không
+đặt `SIGNPATH_FOUNDATION=true`.

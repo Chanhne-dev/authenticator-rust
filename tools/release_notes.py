@@ -108,7 +108,7 @@ Kết quả phải trùng với bảng ở trên. Nếu khác, **không cài** v
 
 ### Nâng cấp từ bản cũ
 Cài đè lên bản đang dùng. Dữ liệu `vault.bin` được giữ nguyên, bạn chỉ cần nhập lại mật khẩu chính.
-Nên sao lưu `vault.bin` trước khi nâng cấp (xem [docs/SETUP.md](https://github.com/{slug}/blob/{tag}/docs/SETUP.md)).
+Nên sao lưu `vault.bin` trước khi nâng cấp (vị trí tệp xem [README](https://github.com/{slug}#dữ-liệu-người-dùng)). Ứng dụng cũng tự giữ bản sao `vault.bak`.
 
 ### Lưu ý
 {signing_note}

@@ -16,7 +16,7 @@ Nhập được từ Google Authenticator (`otpauth-migration://`), `otpauth://`
 Không đồng bộ, không gửi dữ liệu lên mạng. Gỡ cài đặt không xóa `vault.bin`. Bản sao trước đó: `vault.bak`.
 
 ## Tài liệu
-- Cài đặt, cập nhật (patch), sao lưu, ảnh ứng dụng: [docs/SETUP.md](docs/SETUP.md)
+- Ký số và chính sách: [docs/CODE_SIGNING.md](docs/CODE_SIGNING.md), [docs/SIGNPATH_CHECKLIST.md](docs/SIGNPATH_CHECKLIST.md)
 - Nhật ký thay đổi: [CHANGELOG.md](CHANGELOG.md)
 
 ## Tải về

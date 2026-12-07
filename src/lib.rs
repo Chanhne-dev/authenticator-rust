@@ -540,13 +540,14 @@ fn set_secure(app: &slint::android::AndroidApp) {
 //  Dữ liệu cho giao diện
 // =====================================================================
 fn arc_path(frac: f64) -> String {
+    // Cung tròn (vòng) tâm (14,14), bán kính 12.5, bắt đầu ở 12 giờ, đi theo chiều kim đồng hồ.
     let f = frac.clamp(0.0, 0.9999);
     let a = f * std::f64::consts::TAU;
-    let (cx, cy, r) = (14.0_f64, 14.0_f64, 12.0_f64);
+    let (cx, cy, r) = (14.0_f64, 14.0_f64, 12.5_f64);
     let x = cx + r * a.sin();
     let y = cy - r * a.cos();
     let large = if f > 0.5 { 1 } else { 0 };
-    format!("M {cx} {cy} L {cx} {} A {r} {r} 0 {large} 1 {x:.3} {y:.3} Z", cy - r)
+    format!("M {cx} {} A {r} {r} 0 {large} 1 {x:.3} {y:.3}", cy - r)
 }
 
 fn build_rows(list: &[Stored]) -> Vec<Account> {
@@ -650,6 +651,33 @@ pub fn run(data_dir: PathBuf) -> Result<(), slint::PlatformError> {
 
     let ui = MainWindow::new()?;
     ui.set_first_run(!vault.exists());
+
+    // Windows/macOS: bỏ thanh tiêu đề hệ điều hành (hiện tên ứng dụng + nút phóng to), dùng thanh kéo riêng.
+    // Linux giữ khung gốc vì Wayland không cho ứng dụng tự di chuyển cửa sổ.
+    #[cfg(any(windows, target_os = "macos"))]
+    {
+        ui.set_custom_frame(true);
+        let weak = ui.as_weak();
+        ui.on_move_window(move |dx, dy| {
+            if let Some(ui) = weak.upgrade() {
+                let w = ui.window();
+                let p = w.position().to_logical(w.scale_factor());
+                w.set_position(slint::LogicalPosition::new(p.x + dx, p.y + dy));
+            }
+        });
+        let weak = ui.as_weak();
+        ui.on_minimize_window(move || {
+            if let Some(ui) = weak.upgrade() {
+                ui.window().set_minimized(true);
+            }
+        });
+        let weak = ui.as_weak();
+        ui.on_close_window(move || {
+            if let Some(ui) = weak.upgrade() {
+                let _ = ui.hide();
+            }
+        });
+    }
     ui.set_app_version(APP_VERSION.into());
     ui.set_data_path(vault.display().to_string().into());
 
@@ -801,6 +829,24 @@ pub fn run(data_dir: PathBuf) -> Result<(), slint::PlatformError> {
     ui.on_pick_image(|| {
         res(false, "Bản di động chưa hỗ trợ chọn ảnh. Hãy dán liên kết otpauth-migration://")
     });
+
+    // Sửa tên tài khoản
+    {
+        let ctx = ctx.clone();
+        ui.on_rename_account(move |i, issuer, name| {
+            let i = i as usize;
+            {
+                let mut st = ctx.state.borrow_mut();
+                if i >= st.accounts.len() || st.session.is_none() {
+                    return;
+                }
+                st.accounts[i].issuer = issuer.trim().to_string();
+                st.accounts[i].name = name.trim().to_string();
+                save_vault(&ctx.vault, st.session.as_ref().unwrap(), &st.accounts);
+            }
+            ctx.sync();
+        });
+    }
 
     // Xóa tài khoản
     {
