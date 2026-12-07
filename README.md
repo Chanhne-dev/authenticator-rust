@@ -24,3 +24,6 @@ Chỉ có **bản cài đặt (setup)** ở trang [Releases](https://github.com/
 
 ## Build nhanh
     cargo run --release --bin authenticator-rust
+
+## Giấy phép
+MIT — xem [LICENSE](LICENSE).
